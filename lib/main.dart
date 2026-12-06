@@ -139,4 +139,93 @@ class _PantallaNotasState extends State<PantallaNotas> {
     super.dispose();
   }
 
+  // ---------- Interfaz ----------
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Notas'),
+        actions: [
+          Tooltip(
+            message: _agitarActivo
+                ? 'Agitar para deshacer: activado'
+                : 'Agitar para deshacer: desactivado',
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Icon(_agitarActivo ? Icons.vibration : Icons.mobile_off),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          SwitchListTile(
+            title: const Text('Agitar para deshacer'),
+            subtitle: const Text('Agita el móvil para recuperar la última nota'),
+            value: _agitarActivo,
+            onChanged: _cambiarGesto,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _controlador,
+                    decoration: const InputDecoration(
+                      labelText: 'Nueva nota',
+                      border: OutlineInputBorder(),
+                    ),
+                    onSubmitted: _anadir,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  tooltip: 'Añadir nota',
+                  onPressed: () => _anadir(_controlador.text),
+                  icon: const Icon(Icons.add),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: _notas.isEmpty
+                ? const Center(child: Text('No hay notas'))
+                : ListView.builder(
+                    itemCount: _notas.length,
+                    itemBuilder: (_, i) {
+                      final nota = _notas[i];
+                      return Dismissible(
+                        key: ValueKey(nota.id),
+                        background: Container(
+                          color: Colors.red.shade100,
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.only(left: 16),
+                          child: const Icon(Icons.delete),
+                        ),
+                        secondaryBackground: Container(
+                          color: Colors.red.shade100,
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 16),
+                          child: const Icon(Icons.delete),
+                        ),
+                        onDismissed: (_) => _borrar(i),
+                        child: ListTile(
+                          title: Text(nota.texto),
+                          trailing: IconButton(
+                            tooltip: 'Borrar nota',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => _borrar(i),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
 }
